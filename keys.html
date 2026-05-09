@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAV CODM - Key Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+        }
+        
+        .sidebar .logo {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .sidebar .logo h2 {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #ccc;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+        }
+        
+        .nav-item .icon { margin-right: 12px; font-size: 20px; }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+        }
+        
+        .btn-danger {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff4444;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .table-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffd700;
+            font-size: 14px;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: rgba(0, 255, 0, 0.1); color: #00ff00; }
+        .badge-danger { background: rgba(255, 0, 0, 0.1); color: #ff4444; }
+        .badge-warning { background: rgba(255, 215, 0, 0.1); color: #ffd700; }
+        .badge-info { background: rgba(0, 150, 255, 0.1); color: #0096ff; }
+        
+        .copy-btn {
+            cursor: pointer;
+            padding: 4px 8px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 4px;
+            color: #ffd700;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🎮 ZAV CODM</h2>
+            <p style="color: #888; font-size: 12px;">Key Management</p>
+        </div>
+        <nav>
+            <a href="/dashboard" class="nav-item">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a href="/admin/keys" class="nav-item active">
+                <span class="icon">🔑</span> Manage Keys
+            </a>
+            <a href="#" class="nav-item" onclick="generateKey()">
+                <span class="icon">➕</span> Generate Key
+            </a>
+            <a href="/logout" class="nav-item">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>🔑 Key Management</h1>
+            <button class="btn btn-gold" onclick="generateKey()">➕ Generate New Key</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>Type</th>
+                        <th>Usage</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Expires</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="keysTable">
+                    <tr><td colspan="7" style="text-align: center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        async function loadKeys() {
+            try {
+                const response = await fetch('/api/keys');
+                const keys = await response.json();
+                
+                const tbody = document.getElementById('keysTable');
+                tbody.innerHTML = '';
+                
+                keys.forEach(key => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <code style="color: #ffd700;">${key.key.substring(0, 16)}...</code>
+                            <button class="copy-btn" onclick="copyKey('${key.key}')">📋</button>
+                        </td>
+                        <td><span class="badge badge-info">${key.type.toUpperCase()}</span></td>
+                        <td>${key.checks_used} / ${key.max_checks}</td>
+                        <td><span class="badge ${key.is_active ? 'badge-success' : 'badge-danger'}">${key.is_active ? 'ACTIVE' : 'INACTIVE'}</span></td>
+                        <td>${key.created_at || 'N/A'}</td>
+                        <td>${key.expires_at || 'N/A'}</td>
+                        <td>
+                            ${key.is_active ? `<button class="btn btn-danger" onclick="deactivateKey('${key.key}')">Deactivate</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Error loading keys:', err);
+            }
+        }
+        
+        async function generateKey() {
+            const type = prompt('Key type (basic/premium/enterprise):', 'basic');
+            if (!type) return;
+            
+            const days = prompt('Duration (days):', '30');
+            if (!days) return;
+            
+            const checks = prompt('Max checks:', '1000');
+            if (!checks) return;
+            
+            try {
+                const response = await fetch('/api/generate-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: type,
+                        duration: parseInt(days),
+                        max_checks: parseInt(checks)
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert(`✅ Key generated!\n\n${data.key}`);
+                    navigator.clipboard.writeText(data.key);
+                    loadKeys();
+                }
+            } catch (err) {
+                alert('Error generating key');
+            }
+        }
+        
+        async function deactivateKey(key) {
+            if (!confirm('Deactivate this key?')) return;
+            
+            try {
+                const response = await fetch('/api/deactivate-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Key deactivated!');
+                    loadKeys();
+                }
+            } catch (err) {
+                alert('Error deactivating key');
+            }
+        }
+        
+        function copyKey(key) {
+            navigator.clipboard.writeText(key);
+            alert('Key copied!');
+        }
+        
+        loadKeys();
+    </script>
+</body>
+</html>

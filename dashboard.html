@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAV CODM - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            z-index: 100;
+        }
+        
+        .sidebar .logo {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .sidebar .logo h2 {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #ccc;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+        }
+        
+        .nav-item .icon {
+            margin-right: 12px;
+            font-size: 20px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+        }
+        
+        .btn-logout {
+            padding: 10px 20px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 8px;
+            color: #ff4444;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+        
+        .stat-card .stat-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-card .stat-label {
+            color: #888;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .table-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        .table-container h3 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffd700;
+            font-size: 14px;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+        }
+        
+        .badge-danger {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff4444;
+        }
+        
+        .badge-warning {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🎮 ZAV CODM</h2>
+            <p style="color: #888; font-size: 12px;">Admin Panel v2.0</p>
+        </div>
+        <nav>
+            <a href="/dashboard" class="nav-item active">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a href="/admin/keys" class="nav-item">
+                <span class="icon">🔑</span> Manage Keys
+            </a>
+            <a href="#" class="nav-item" onclick="generateKey()">
+                <span class="icon">➕</span> Generate Key
+            </a>
+            <a href="/logout" class="nav-item">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>📊 Dashboard</h1>
+            <a href="/logout" class="btn-logout">🚪 Logout</a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🔑</div>
+                <div class="stat-value" id="totalKeys">-</div>
+                <div class="stat-label">Total Keys</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="activeKeys">-</div>
+                <div class="stat-label">Active Keys</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔍</div>
+                <div class="stat-value" id="totalChecks">-</div>
+                <div class="stat-label">Total Checks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-value" id="codmFound">-</div>
+                <div class="stat-label">CODM Found</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <h3>📋 Recent Checks</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Result</th>
+                        <th>CODM</th>
+                        <th>Clean</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentChecks">
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('totalKeys').textContent = data.total_keys || 0;
+                document.getElementById('activeKeys').textContent = data.active_keys || 0;
+                document.getElementById('totalChecks').textContent = data.total_checks || 0;
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+        
+        async function loadRecentChecks() {
+            try {
+                const response = await fetch('/api/recent-checks');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('recentChecks');
+                tbody.innerHTML = '';
+                
+                // Count CODM found
+                let codmCount = 0;
+                data.forEach(check => {
+                    if (check.codm_found) codmCount++;
+                });
+                document.getElementById('codmFound').textContent = codmCount;
+                
+                data.slice(0, 20).forEach(check => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${check.account ? check.account.substring(0, 25) + '...' : 'N/A'}</td>
+                        <td><span class="badge ${check.result === 'Valid' ? 'badge-success' : 'badge-danger'}">${check.result || 'N/A'}</span></td>
+                        <td><span class="badge ${check.codm_found ? 'badge-success' : 'badge-warning'}">${check.codm_found ? '✅ YES' : '❌ NO'}</span></td>
+                        <td><span class="badge ${check.is_clean ? 'badge-success' : 'badge-danger'}">${check.is_clean ? 'CLEAN' : 'NOT CLEAN'}</span></td>
+                        <td>${check.checked_at || 'N/A'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Error loading checks:', err);
+            }
+        }
+        
+        async function generateKey() {
+            const type = prompt('Key type (basic/premium/enterprise):', 'basic');
+            if (!type) return;
+            
+            const days = prompt('Duration (days):', '30');
+            if (!days) return;
+            
+            const checks = prompt('Max checks:', '1000');
+            if (!checks) return;
+            
+            try {
+                const response = await fetch('/api/generate-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: type,
+                        duration: parseInt(days),
+                        max_checks: parseInt(checks)
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert(`✅ Key generated!\n\n${data.key}\n\nCopied to clipboard!`);
+                    navigator.clipboard.writeText(data.key);
+                    loadStats();
+                }
+            } catch (err) {
+                alert('Error generating key');
+            }
+        }
+        
+        // Load on page load
+        loadStats();
+        loadRecentChecks();
+        
+        // Refresh every 30 seconds
+        setInterval(() => {
+            loadStats();
+            loadRecentChecks();
+        }, 30000);
+    </script>
+</body>
+</html>
